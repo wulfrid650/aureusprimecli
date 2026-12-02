@@ -6,6 +6,7 @@ import { DashboardBottomNav } from "@/components/dashboard/bottom-nav";
 import { DashboardHeaderControls } from "@/components/dashboard/header-controls";
 import { MissionPrimeProfileLink } from "@/components/dashboard/mission-prime-card";
 import { clearStoredAuthToken } from "@/lib/auth-token";
+import { getApiFieldErrors, getApiMessage, readApiResponse } from "@/lib/api-response";
 import { apiFetch, safeFetch } from "@/lib/fetch";
 import { useI18n } from "@/lib/i18n";
 import { hasPhoneCountryCode } from "@/lib/phone";
@@ -579,9 +580,9 @@ export default function ComptePage() {
                             fd.append("file", kycFile);
                             const res = await apiFetch("/api/v1/kyc/student", { method: "POST", body: fd });
                             if (!res.ok) {
-                              const text = await res.text();
-                              const err = text ? JSON.parse(text) : {};
-                              setKycError(err?.message || t("account.fileUploadError"));
+                              const payload = await readApiResponse(res);
+                              const fileError = getApiFieldErrors(payload).file?.[0];
+                              setKycError(fileError || getApiMessage(payload, t("account.fileUploadError")));
                             } else {
                               setKycSuccess(true);
                             }

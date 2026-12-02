@@ -16,6 +16,7 @@ export default function RechargePage() {
   const [paymentMethod, setPaymentMethod] = useState<"mobile_money" | "paypal">("mobile_money");
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessages, setErrorMessages] = useState<string[]>([]);
+  const [requiresCustomerName, setRequiresCustomerName] = useState(false);
 
   const quickAmounts = [1000, 5000, 10000];
 
@@ -35,6 +36,7 @@ export default function RechargePage() {
   };
 
   const handleTopup = async () => {
+    setRequiresCustomerName(false);
     if (amount <= 0 || amount > 150000) {
       setErrorMessages([t("recharge.amountRangeError")]);
       return;
@@ -62,6 +64,12 @@ export default function RechargePage() {
       if (!res.ok) {
         const fieldErrors = getApiFieldErrors(payload);
         const amountErrors = fieldErrors.amount ?? [];
+
+        if (fieldErrors.customer_name?.length) {
+          setRequiresCustomerName(true);
+          setErrorMessages([t("recharge.customerNameRequired")]);
+          return;
+        }
 
         setErrorMessages(
           amountErrors.length > 0
@@ -218,6 +226,11 @@ export default function RechargePage() {
                   <li key={message}>{message}</li>
                 ))}
               </ul>
+              {requiresCustomerName && (
+                <Link href="/dashboard/compte" className="mt-2 inline-block font-bold underline">
+                  {t("recharge.completeProfile")}
+                </Link>
+              )}
             </div>
           )}
         </main>
