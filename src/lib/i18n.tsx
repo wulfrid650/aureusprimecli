@@ -493,6 +493,7 @@ const dictionaries = {
       active: "Actifs",
       renewSoon: "À renouveler",
       history: "Historique",
+      archives: "Archives",
       giftCodes: "Codes cadeaux",
       availableCodes: "{count} code{plural} disponible{plural}.",
       loadingImpossible: "Chargement impossible",
@@ -538,10 +539,12 @@ const dictionaries = {
       resubscribe: "Se réabonner",
       emptyActiveTitle: "Aucun abonnement en cours",
       emptyHistoryTitle: "Historique vide",
+      emptyArchiveTitle: "Aucun abonnement archivé",
       emptyActiveText:
         "Vos prochains achats et renouvellements apparaîtront ici avec leur statut et leur accès.",
       emptyHistoryText:
         "Vos abonnements terminés ou annulés s'afficheront ici pour un suivi complet.",
+      emptyArchiveText: "Les anciennes souscriptions archivées restent consultables ici.",
       discoverOffers: "Découvrir nos offres",
       statusActive: "Actif",
       statusPending: "En attente",
@@ -1157,6 +1160,7 @@ const dictionaries = {
       active: "Active",
       renewSoon: "Renew soon",
       history: "History",
+      archives: "Archives",
       giftCodes: "Gift codes",
       availableCodes: "{count} code{plural} available.",
       loadingImpossible: "Unable to load",
@@ -1200,10 +1204,12 @@ const dictionaries = {
       resubscribe: "Subscribe again",
       emptyActiveTitle: "No active subscription",
       emptyHistoryTitle: "No history yet",
+      emptyArchiveTitle: "No archived subscriptions",
       emptyActiveText:
         "Your next purchases and renewals will appear here with their status and access.",
       emptyHistoryText:
         "Your ended or cancelled subscriptions will appear here for complete tracking.",
+      emptyArchiveText: "You can view previously archived subscriptions here.",
       discoverOffers: "Explore our offers",
       statusActive: "Active",
       statusPending: "Pending",

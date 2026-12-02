@@ -52,6 +52,7 @@ type Subscription = {
   computed_status?: string | null;
   started_at?: string | null;
   expires_at?: string | null;
+  archived_at?: string | null;
   days_until_expiry?: number | null;
   credentials_available?: boolean;
   access_state?: {
@@ -242,7 +243,7 @@ export default function SouscriptionsPage() {
   const [subscriptions, setSubscriptions] = useState<Subscription[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState("");
-  const [activeTab, setActiveTab] = useState<"actifs" | "historique">("actifs");
+  const [activeTab, setActiveTab] = useState<"actifs" | "historique" | "archives">("actifs");
   const [accessSheet, setAccessSheet] = useState<AccessSheetState | null>(null);
 
   const loadSubscriptions = useCallback(async () => {
@@ -290,9 +291,15 @@ export default function SouscriptionsPage() {
   );
 
   const historySubscriptions = useMemo(
-    () => subscriptions.filter((subscription) => !isOngoingSubscription(subscription.computed_status ?? subscription.status)),
+    () => subscriptions.filter((subscription) => !subscription.archived_at && !isOngoingSubscription(subscription.computed_status ?? subscription.status)),
     [subscriptions],
   );
+
+  const archivedSubscriptions = useMemo(
+    () => subscriptions.filter((subscription) => Boolean(subscription.archived_at)),
+    [subscriptions],
+  );
+  const pastSubscriptions = activeTab === "archives" ? archivedSubscriptions : historySubscriptions;
 
   // L'historique regroupe par service (Netflix, Spotify...) plutôt que
   // d'empiler une carte pleine par abonnement passé : évite la fatigue
@@ -300,7 +307,7 @@ export default function SouscriptionsPage() {
   const historyGroups = useMemo(() => {
     const groups = new Map<string, { key: string; product: SubscriptionProduct | null | undefined; items: Subscription[] }>();
 
-    for (const subscription of historySubscriptions) {
+    for (const subscription of pastSubscriptions) {
       const key = subscription.product?.slug || subscription.product?.name || `service-${subscription.id}`;
       const existing = groups.get(key);
 
@@ -312,7 +319,7 @@ export default function SouscriptionsPage() {
     }
 
     return Array.from(groups.values());
-  }, [historySubscriptions]);
+  }, [pastSubscriptions]);
 
   const [expandedHistoryGroups, setExpandedHistoryGroups] = useState<Set<string>>(new Set());
 
@@ -337,10 +344,11 @@ export default function SouscriptionsPage() {
     [activeSubscriptions],
   );
 
-  const filteredSubscriptions = useMemo(
-    () => (activeTab === "actifs" ? ongoingSubscriptions : historySubscriptions),
-    [activeTab, historySubscriptions, ongoingSubscriptions],
-  );
+  const emptyState = {
+    actifs: { title: "subscriptions.emptyActiveTitle", text: "subscriptions.emptyActiveText" },
+    historique: { title: "subscriptions.emptyHistoryTitle", text: "subscriptions.emptyHistoryText" },
+    archives: { title: "subscriptions.emptyArchiveTitle", text: "subscriptions.emptyArchiveText" },
+  } as const;
 
   const openAccessSheet = (subscription: Subscription) => {
     if (!subscription.credentials_available && !subscription.access_state?.can_show_credentials) {
@@ -458,6 +466,14 @@ export default function SouscriptionsPage() {
             >
               {t("subscriptions.history")} ({historySubscriptions.length})
             </button>
+            <button
+              onClick={() => setActiveTab("archives")}
+              className={`flex-1 py-2.5 text-sm font-bold rounded-lg transition-all ${
+                activeTab === "archives" ? "bg-white shadow-sm text-[#131118]" : "text-gray-500 hover:text-[#131118]"
+              }`}
+            >
+              {t("subscriptions.archives")} ({archivedSubscriptions.length})
+            </button>
           </div>
 
           {error && !isLoading && (
@@ -502,7 +518,7 @@ export default function SouscriptionsPage() {
                 </div>
               ))}
             </div>
-          ) : activeTab === "historique" && historyGroups.length > 0 ? (
+          ) : activeTab !== "actifs" && historyGroups.length > 0 ? (
             <div className="flex flex-col gap-3">
               {historyGroups.map((group) => {
                 const isExpanded = expandedHistoryGroups.has(group.key);
@@ -581,9 +597,9 @@ export default function SouscriptionsPage() {
                 );
               })}
             </div>
-          ) : activeTab === "actifs" && filteredSubscriptions.length > 0 ? (
+          ) : activeTab === "actifs" && ongoingSubscriptions.length > 0 ? (
             <div className="grid grid-cols-1 items-stretch gap-4 md:grid-cols-2">
-              {filteredSubscriptions.map((subscription) => {
+              {ongoingSubscriptions.map((subscription) => {
                 const displayStatus = subscription.computed_status ?? subscription.status;
                 const statusMeta = getStatusMeta(displayStatus, t);
                 const expiryMeta = getExpiryMeta(subscription, dateLocale, locale, t);
@@ -742,12 +758,10 @@ export default function SouscriptionsPage() {
               </div>
 
               <h2 className="mt-5 text-xl font-black text-[#131118]">
-                {activeTab === "actifs" ? t("subscriptions.emptyActiveTitle") : t("subscriptions.emptyHistoryTitle")}
+                {t(emptyState[activeTab].title)}
               </h2>
               <p className="mt-2 text-sm font-medium text-gray-500">
-                {activeTab === "actifs"
-                  ? t("subscriptions.emptyActiveText")
-                  : t("subscriptions.emptyHistoryText")}
+                {t(emptyState[activeTab].text)}
               </p>
 
               <Link
