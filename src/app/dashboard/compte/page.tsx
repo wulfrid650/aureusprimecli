@@ -1,5 +1,6 @@
 "use client";
 
+import { SubscriptionWrapArchives } from "@/components/dashboard/subscription-wrap";
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { DashboardBottomNav } from "@/components/dashboard/bottom-nav";
@@ -380,6 +381,7 @@ export default function ComptePage() {
               </div>
 
               <MissionPrimeProfileLink />
+              <SubscriptionWrapArchives />
 
               {!emailVerified && (
                 <div className="bg-amber-50 rounded-3xl p-6 border border-amber-200 shadow-sm mb-6">

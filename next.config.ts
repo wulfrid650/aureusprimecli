@@ -7,7 +7,7 @@ const laravelAppUrl = laravelApiUrl.replace(/\/api\/v1$/, "");
 
 const pwaRuntimeCaching = [
   {
-    urlPattern: /\/api\/v1\/me\/subscriptions\/wrap-2026(?:\?|$)/,
+    urlPattern: /\/api\/v1\/me\/subscriptions\/wrap(?:-\d{4})?(?:\?|$)/,
     handler: "NetworkOnly",
   },
   {
@@ -80,6 +80,11 @@ const nextConfig = {
   },
   async redirects() {
     return [
+      {
+        source: "/dashboard/wrap-2026",
+        destination: "/dashboard/wrap/2026",
+        permanent: true,
+      },
       {
         source: "/catalogue/spotify-duo",
         destination: "/catalogue/spotify",

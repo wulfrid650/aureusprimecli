@@ -1,13 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { use, useEffect, useState } from "react";
 import { safeFetch } from "@/lib/fetch";
 import { useI18n } from "@/lib/i18n";
 
 type Month = { month: number; paid_orders: number };
 type Review = {
   year: number;
+  archived: boolean;
   through: string;
   subscriptions: number;
   services: number;
@@ -28,15 +29,20 @@ const gradients = [
   "from-[#23153d] via-[#402568] to-[#64418d]",
 ];
 
-export default function SubscriptionWrapPage() {
+export default function SubscriptionWrapPage({ params }: { params: Promise<{ year: string }> }) {
+  const { year } = use(params);
   const { dateLocale, t } = useI18n();
   const [review, setReview] = useState<Review | null>(null);
   const [failed, setFailed] = useState(false);
   const [page, setPage] = useState(0);
 
+  const validYear = /^\d{4}$/.test(year);
+  const exitHref = review?.archived ? "/dashboard/compte#archives" : "/dashboard";
+
   useEffect(() => {
+    if (!validYear) return;
     const abort = new AbortController();
-    safeFetch<{ data?: Review }>("/api/v1/me/subscriptions/wrap-2026", {
+    safeFetch<{ data?: Review }>(`/api/v1/me/subscriptions/wrap-${year}`, {
       cache: "no-store",
       signal: abort.signal,
     })
@@ -49,7 +55,7 @@ export default function SubscriptionWrapPage() {
         if (!abort.signal.aborted) setFailed(true);
       });
     return () => abort.abort();
-  }, []);
+  }, [validYear, year]);
 
   const through = review ? new Intl.DateTimeFormat(dateLocale, {
     day: "numeric", month: "long", timeZone: "Africa/Douala",
@@ -57,7 +63,7 @@ export default function SubscriptionWrapPage() {
   const number = (value: number) => value.toLocaleString(dateLocale);
   const monthName = (month: number, length: "long" | "short" = "long") =>
     new Intl.DateTimeFormat(dateLocale, { month: length, timeZone: "UTC" })
-      .format(new Date(Date.UTC(2026, month - 1, 1)));
+      .format(new Date(Date.UTC(Number(year), month - 1, 1)));
   const favorite = review?.top_services[0];
   const peak = review?.peak_month;
   const max = Math.max(1, ...(review?.months ?? []).map((month) => month.paid_orders));
@@ -122,7 +128,7 @@ export default function SubscriptionWrapPage() {
         : <p className="text-lg font-semibold">{t("dashboard.wrapNoSubscriptions")}</p>,
     },
     {
-      title: t("dashboard.wrapSummary"),
+      title: t("dashboard.wrapSummary", { year }),
       content: (
         <dl className="grid grid-cols-2 gap-3">
           {[
@@ -152,8 +158,8 @@ export default function SubscriptionWrapPage() {
     <main className="min-h-dvh bg-[#151021] px-4 py-5 text-white sm:grid sm:place-items-center">
       <div className={`mx-auto flex min-h-[calc(100dvh-2.5rem)] w-full max-w-xl flex-col overflow-hidden rounded-[30px] bg-gradient-to-br ${gradients[page]} sm:min-h-[560px]`}>
         <header className="flex items-center justify-between gap-4 px-6 py-5">
-          <span className="text-sm font-black">Aureus Prime · 2026</span>
-          <Link href="/dashboard" aria-label={t("dashboard.wrapClose")} className="grid size-9 place-items-center rounded-full bg-white/15 hover:bg-white/25">
+          <span className="text-sm font-black">Aureus Prime · {validYear ? year : ""}</span>
+          <Link href={exitHref} aria-label={t("dashboard.wrapClose")} className="grid size-9 place-items-center rounded-full bg-white/15 hover:bg-white/25">
             <span aria-hidden="true" className="material-symbols-outlined">close</span>
           </Link>
         </header>
@@ -173,7 +179,7 @@ export default function SubscriptionWrapPage() {
                 <span aria-hidden="true" className="material-symbols-outlined">arrow_forward</span>
               </button>
             ) : (
-              <Link href="/dashboard" className="rounded-full bg-[#f6d373] px-3 py-2 text-xs font-bold text-[#261936]">{t("dashboard.wrapClose")}</Link>
+              <Link href={exitHref} className="rounded-full bg-[#f6d373] px-3 py-2 text-xs font-bold text-[#261936]">{t("dashboard.wrapClose")}</Link>
             )}
           </nav>
         )}
@@ -184,7 +190,7 @@ export default function SubscriptionWrapPage() {
               <h1 className="mb-6 text-3xl font-black tracking-tight sm:text-4xl">{slide.title}</h1>
               {slide.content}
             </>
-          ) : <p className="text-lg font-semibold">{t(failed ? "dashboard.wrapUnavailable" : "dashboard.wrapLoading")}</p>}
+          ) : <p className="text-lg font-semibold">{t(failed || !validYear ? "dashboard.wrapUnavailable" : "dashboard.wrapLoading")}</p>}
         </div>
       </div>
     </main>
