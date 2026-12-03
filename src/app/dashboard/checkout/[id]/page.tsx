@@ -174,17 +174,17 @@ function CheckoutContent({ params }: { params: Promise<{ id: string }> }) {
     }
 
     if (variationId) {
-      const byVariation = service.options.find((option) => {
+      return service.options.find((option) => {
         const matchesVariation = option.checkoutPayload.variationId === Number(variationId);
         const matchesOffer = !offerType || option.checkoutPayload.offerType === offerType;
 
         return matchesVariation && matchesOffer;
-      });
-      if (byVariation) return byVariation;
+      }) ?? null;
     }
 
     return service.defaultOption ?? null;
   }, [offerType, service, variantId, variationId]);
+  const requestedVariationUnavailable = variationId !== null && selectedOption === null;
 
   const matchingSubscription = useMemo(() => {
     if (!service) {
@@ -525,7 +525,7 @@ function CheckoutContent({ params }: { params: Promise<{ id: string }> }) {
     );
   }
 
-  if (hasMounted && !isLoading && !service) {
+  if (hasMounted && !isLoading && (!service || requestedVariationUnavailable)) {
     return (
       <div className="dashboard-mode bg-[#f6f6f8] text-[#131118] min-h-screen flex justify-center sm:items-center sm:p-4">
         <div className="w-full sm:max-w-[420px] sm:h-[90vh] sm:max-h-[850px] bg-white sm:rounded-[40px] overflow-hidden relative shadow-2xl flex flex-col mx-auto h-[100dvh] sm:h-auto items-center justify-center p-6 text-center">
@@ -533,7 +533,7 @@ function CheckoutContent({ params }: { params: Promise<{ id: string }> }) {
             <span className="material-symbols-outlined text-[40px]">inventory_2</span>
           </div>
           <h1 className="text-2xl font-black mb-2 text-[#131118]">{t("checkout.unavailableTitle")}</h1>
-          <p className="text-gray-500 mb-8">{error || t("checkout.productNotAccessible")}</p>
+          <p className="text-gray-500 mb-8">{error || t(requestedVariationUnavailable ? "checkout.selectedUnavailable" : "checkout.productNotAccessible")}</p>
           <Link href="/dashboard/services" className="w-full bg-[#131118] text-white font-bold text-lg py-4 rounded-2xl transition-all">
             {t("serviceDetail.backToServices")}
           </Link>
