@@ -95,10 +95,11 @@ function BlackFridayCarousel({ campaign }: { campaign: NonNullable<HighlightResp
 
   return (
     <section aria-labelledby="black-friday-heading" className="px-5 pt-5">
-      <div className="overflow-hidden rounded-3xl bg-[#15121b] text-white shadow-sm">
-        <div className="flex items-center justify-between gap-3 px-5 pt-5 pb-3">
+      <div className="overflow-hidden rounded-3xl border border-[#81435f]/45 bg-[linear-gradient(120deg,#201637_0%,#4e2360_57%,#7d3a46_100%)] text-white shadow-[0_10px_28px_-18px_#873d8b]">
+        <div aria-hidden="true" className="h-1 bg-[linear-gradient(90deg,#9854ed_0%,#e76f8d_54%,#ffcf68_100%)]" />
+        <div className="flex items-center justify-between gap-3 px-5 pt-4 pb-3">
           <div>
-            <h2 id="black-friday-heading" className="text-xl font-black tracking-tight">Black Friday</h2>
+            <h2 id="black-friday-heading" className="text-xl font-black tracking-tight text-[#fff3cf]">Black Friday</h2>
             <p className="mt-0.5 text-xs font-medium text-white/70">{t("dashboard.blackFridayUntil", { date: endDate })}</p>
           </div>
           {campaign.offers.length > 1 && (
@@ -127,7 +128,7 @@ function BlackFridayCarousel({ campaign }: { campaign: NonNullable<HighlightResp
               <Link
                 key={offer.id}
                 href={offer.action_url}
-                className="group relative min-h-28 w-[86%] shrink-0 snap-start rounded-2xl border border-white/10 bg-white/[0.08] p-4 pr-10 hover:bg-white/[0.12] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#f4ce48]"
+                className="group relative min-h-28 w-[86%] shrink-0 snap-start rounded-2xl border border-white/20 bg-[linear-gradient(135deg,#ffffff20,#f4ce4814)] p-4 pr-10 transition-colors hover:bg-white/10 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#f4ce48]"
               >
                 <h3 className="text-base font-black leading-tight">{offer.title}</h3>
                 <p className="mt-1 text-xs font-semibold text-white/75">
@@ -143,7 +144,7 @@ function BlackFridayCarousel({ campaign }: { campaign: NonNullable<HighlightResp
                     </span>
                   )}
                 </div>
-                <span aria-hidden="true" className="material-symbols-outlined absolute right-3 bottom-4 text-[#f4ce48]">
+                <span aria-hidden="true" className="material-symbols-outlined absolute right-3 bottom-4 text-[#f4ce48] motion-safe:transition-transform motion-safe:group-hover:translate-x-0.5">
                   arrow_forward
                 </span>
               </Link>
