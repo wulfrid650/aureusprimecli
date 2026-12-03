@@ -4,7 +4,6 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BlackFridayOffers } from "@/components/dashboard/home-highlights";
 import { isWaveIllustration, ServiceIllustration } from "@/components/dashboard/service-illustration";
 import { LanguageToggle } from "@/components/ui/language-toggle";
 import { PaymentMethodLogos } from "@/components/ui/payment-method-logos";
@@ -1111,10 +1110,6 @@ export function PublicServicePage({ service }: { service: CatalogProduct }) {
 
               <p className="mt-3 text-[11px] font-bold uppercase tracking-[0.22em] text-[var(--premium-text-soft)]">{service.category}</p>
               <h1 className="mt-2 text-3xl font-black tracking-tight text-[var(--premium-text)] sm:text-4xl">{service.title}</h1>
-
-              <div id="black-friday" className="-mx-5 scroll-mt-24">
-                <BlackFridayOffers productSlug={service.slug} />
-              </div>
 
               <div className="mt-6 flex items-baseline justify-end gap-3 border-b border-[var(--premium-card-border)] pb-6">
                 <div className="ml-auto text-right">

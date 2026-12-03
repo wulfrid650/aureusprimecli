@@ -456,11 +456,6 @@ function getShellClasses(variant: NonNullable<ServiceIllustrationProps["variant"
   }
 }
 
-export function campaignServiceIcon(title: string): string {
-  if (/spotify/i.test(title)) return "graphic_eq";
-  return platformThemes.find((entry) => entry.match.test(title))?.theme.icon ?? "local_offer";
-}
-
 export function ServiceIllustration({
   service,
   variant = "card",

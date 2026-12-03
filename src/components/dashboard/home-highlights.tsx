@@ -1,10 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { safeFetchCached } from "@/lib/fetch";
 import { useI18n } from "@/lib/i18n";
-import { campaignServiceIcon } from "./service-illustration";
 
 type HomeHighlight = {
   id: number;
@@ -78,33 +77,8 @@ export function HomePromotionCard() {
   );
 }
 
-export function BlackFridayOffers({
-  productSlug,
-  linkToProduct = false,
-}: {
-  productSlug?: string;
-  linkToProduct?: boolean;
-}) {
-  const { black_friday: campaign } = useHomeHighlights();
-  if (!campaign) return null;
-
-  const offers = productSlug
-    ? campaign.offers.filter((offer) => offer.product?.slug === productSlug)
-    : campaign.offers;
-
-  if (!offers.length) return null;
-  return <BlackFridayCarousel campaign={{ ...campaign, offers }} linkToProduct={linkToProduct} />;
-}
-
-function BlackFridayCarousel({
-  campaign,
-  linkToProduct = false,
-}: {
-  campaign: NonNullable<HighlightResponse["black_friday"]>;
-  linkToProduct?: boolean;
-}) {
-  const track = useRef<HTMLUListElement>(null);
-  const headingId = useId();
+function BlackFridayCarousel({ campaign }: { campaign: NonNullable<HighlightResponse["black_friday"]> }) {
+  const track = useRef<HTMLDivElement>(null);
   const { dateLocale, t } = useI18n();
   const end = new Date(new Date(campaign.ends_at).getTime() - 1_000);
   const endDate = new Intl.DateTimeFormat(dateLocale, {
@@ -112,33 +86,22 @@ function BlackFridayCarousel({
     month: "long",
     timeZone: "Africa/Douala",
   }).format(end);
-  const offers = campaign.offers.filter((offer) => offer.option && offer.action_url);
-  const hasMultiple = offers.length > 1;
 
   function scroll(direction: -1 | 1) {
-    const rail = track.current;
-    const [first, second] = Array.from(rail?.children ?? []);
-    if (rail && first instanceof HTMLElement && second instanceof HTMLElement) {
-      rail.scrollBy({ left: direction * (second.offsetLeft - first.offsetLeft) });
+    if (track.current) {
+      track.current.scrollBy({ left: direction * track.current.clientWidth });
     }
   }
 
-  if (!offers.length) return null;
-
   return (
-    <section aria-labelledby={headingId} className="px-5 pt-5">
-      <div className="overflow-hidden rounded-3xl border border-primary-500/45 bg-[#131118]">
-        <div className="flex items-center justify-between gap-3 px-4 pt-4 pb-3">
-          <div className="flex min-w-0 items-center gap-3">
-            <span aria-hidden="true" className="material-symbols-outlined grid size-10 shrink-0 place-items-center rounded-2xl bg-primary-400 text-[22px] text-[#131118]">
-              confirmation_number
-            </span>
-            <div>
-              <h2 id={headingId} className="text-xl leading-tight font-black tracking-tight text-primary-300">Black Friday</h2>
-              <p className="mt-0.5 text-xs font-medium text-primary-50/80">{t("dashboard.blackFridayUntil", { date: endDate })}</p>
-            </div>
+    <section aria-labelledby="black-friday-heading" className="px-5 pt-5">
+      <div className="overflow-hidden rounded-3xl bg-[#15121b] text-white shadow-sm">
+        <div className="flex items-center justify-between gap-3 px-5 pt-5 pb-3">
+          <div>
+            <h2 id="black-friday-heading" className="text-xl font-black tracking-tight">Black Friday</h2>
+            <p className="mt-0.5 text-xs font-medium text-white/70">{t("dashboard.blackFridayUntil", { date: endDate })}</p>
           </div>
-          {hasMultiple && (
+          {campaign.offers.length > 1 && (
             <div className="flex shrink-0 gap-1.5">
               {([-1, 1] as const).map((direction) => (
                 <button
@@ -146,7 +109,7 @@ function BlackFridayCarousel({
                   type="button"
                   onClick={() => scroll(direction)}
                   aria-label={t(direction < 0 ? "dashboard.previousOffer" : "dashboard.nextOffer")}
-                  className="grid size-9 place-items-center rounded-full border border-primary-300/45 text-primary-300 hover:bg-primary-300/15 focus-visible:outline-2 focus-visible:outline-primary-300"
+                  className="grid size-9 place-items-center rounded-full border border-white/20 text-[#f4ce48] hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-[#f4ce48]"
                 >
                   <span aria-hidden="true" className="material-symbols-outlined">
                     {direction < 0 ? "chevron_left" : "chevron_right"}
@@ -156,70 +119,39 @@ function BlackFridayCarousel({
             </div>
           )}
         </div>
-        <ul ref={track} className="relative flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pb-4 no-scrollbar motion-safe:scroll-smooth">
-          {offers.map((offer) => (
-            <li key={offer.id} className={hasMultiple ? "flex w-[min(86%,17rem)] shrink-0 snap-start" : "flex w-full"}>
-              <BlackFridayCoupon offer={offer} linkToProduct={linkToProduct} />
-            </li>
-          ))}
-        </ul>
+        <div ref={track} className="flex snap-x snap-mandatory scroll-px-5 gap-3 overflow-x-auto px-5 pb-5 no-scrollbar motion-safe:scroll-smooth">
+          {campaign.offers.map((offer) => {
+            if (!offer.option || !offer.action_url) return null;
+            const duration = durationLabel(offer.option.duration_days, t);
+            return (
+              <Link
+                key={offer.id}
+                href={offer.action_url}
+                className="group relative min-h-28 w-[86%] shrink-0 snap-start rounded-2xl border border-white/10 bg-white/[0.08] p-4 pr-10 hover:bg-white/[0.12] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#f4ce48]"
+              >
+                <h3 className="text-base font-black leading-tight">{offer.title}</h3>
+                <p className="mt-1 text-xs font-semibold text-white/75">
+                  {[offer.option.label, duration].filter(Boolean).join(" · ")}
+                </p>
+                <div className="mt-2 flex flex-wrap items-baseline gap-x-2">
+                  <span className="text-lg font-black text-[#f4ce48]">
+                    {offer.option.price_formatted || `${offer.option.price.toLocaleString(dateLocale)} Auri`}
+                  </span>
+                  {offer.option.original_price && (
+                    <span className="text-xs text-white/65 line-through">
+                      {offer.option.original_price.toLocaleString(dateLocale)} Auri
+                    </span>
+                  )}
+                </div>
+                <span aria-hidden="true" className="material-symbols-outlined absolute right-3 bottom-4 text-[#f4ce48]">
+                  arrow_forward
+                </span>
+              </Link>
+            );
+          })}
+        </div>
       </div>
     </section>
-  );
-}
-
-function BlackFridayCoupon({ offer, linkToProduct }: { offer: HomeHighlight; linkToProduct: boolean }) {
-  const { dateLocale, t } = useI18n();
-  if (!offer.option || !offer.action_url) return null;
-
-  const { label, price, original_price, duration_days } = offer.option;
-  const duration = durationLabel(duration_days, t);
-  const discount = original_price && original_price > price
-    ? Math.round((1 - price / original_price) * 100)
-    : null;
-  const href = linkToProduct && offer.product
-    ? `/catalogue/${offer.product.slug}#black-friday`
-    : offer.action_url;
-  const formatPrice = (amount: number) => `${amount.toLocaleString(dateLocale)} Auri`;
-
-  return (
-    <Link
-      href={href}
-      className="group flex w-full flex-col overflow-hidden rounded-2xl border border-primary-300/35 bg-primary-950 text-primary-50 transition-colors hover:border-primary-300 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary-300"
-    >
-      <div className="flex flex-1 flex-col gap-3 px-4 pt-4 pb-3">
-        <div className="flex items-start justify-between gap-2">
-          <span aria-hidden="true" className="material-symbols-outlined grid size-10 shrink-0 place-items-center rounded-xl border border-primary-300/35 bg-[#131118] text-[22px] text-primary-300">
-            {campaignServiceIcon(offer.title)}
-          </span>
-          <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-primary-300 px-2.5 py-1 text-xs font-black text-[#131118]">
-            <span aria-hidden="true" className="material-symbols-outlined text-[14px]">sell</span>
-            {discount ? `−${discount} %` : "Black Friday"}
-          </span>
-        </div>
-        <div>
-          <h3 className="font-black leading-tight">{offer.title}</h3>
-          {label && <p className="mt-1 text-xs font-medium text-primary-50/85">{label}</p>}
-        </div>
-        {duration && (
-          <span className="inline-flex w-fit items-center gap-1 rounded-lg border border-primary-300/35 px-2 py-1 text-xs font-semibold text-primary-100">
-            <span aria-hidden="true" className="material-symbols-outlined text-[14px]">calendar_month</span>
-            {duration}
-          </span>
-        )}
-      </div>
-      <div className="relative flex min-h-14 items-center justify-between gap-2 border-t border-dashed border-primary-300/50 bg-black/20 px-4 py-2.5 before:absolute before:-left-1.5 before:-top-1.5 before:size-3 before:rounded-full before:border before:border-primary-300/35 before:bg-[#131118] after:absolute after:-right-1.5 after:-top-1.5 after:size-3 after:rounded-full after:border after:border-primary-300/35 after:bg-[#131118]">
-        <div className="flex flex-wrap items-baseline gap-x-2">
-          <span className="text-lg font-black text-primary-300 tabular-nums">{formatPrice(price)}</span>
-          {discount && original_price && (
-            <del className="text-xs font-semibold text-primary-50/75">{formatPrice(original_price)}</del>
-          )}
-        </div>
-        <span aria-hidden="true" className="material-symbols-outlined grid size-8 shrink-0 place-items-center rounded-full bg-primary-300 text-[18px] text-[#131118] motion-safe:transition-transform motion-safe:group-hover:translate-x-0.5">
-          arrow_forward
-        </span>
-      </div>
-    </Link>
   );
 }
 

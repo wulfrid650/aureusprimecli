@@ -4,7 +4,6 @@ import { use, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { DashboardHeaderControls } from "@/components/dashboard/header-controls";
-import { BlackFridayOffers } from "@/components/dashboard/home-highlights";
 import { ServiceIllustration } from "@/components/dashboard/service-illustration";
 import { fetchCatalogProduct, groupCatalogOptionsByBadge, resolveOwnershipBadgeIcon, type CatalogOption, type CatalogProduct } from "@/lib/catalog";
 import { getPlural, useI18n } from "@/lib/i18n";
@@ -157,7 +156,6 @@ export default function SingleServicePage({ params }: { params: Promise<{ id: st
         </div>
 
         <main className="flex-1 overflow-y-auto no-scrollbar scroll-smooth -mt-8 relative z-10 bg-white rounded-t-[32px] pb-28">
-          <BlackFridayOffers productSlug={service.slug} />
           <div className="p-6">
             <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-gray-400 mb-2">{service.category}</p>
 

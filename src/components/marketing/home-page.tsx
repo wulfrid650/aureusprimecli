@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { BlackFridayOffers } from "@/components/dashboard/home-highlights";
 import { isWaveIllustration, ServiceIllustration } from "@/components/dashboard/service-illustration";
 import { LanguageToggle } from "@/components/ui/language-toggle";
 import { PaymentMethodLogos } from "@/components/ui/payment-method-logos";
@@ -544,10 +543,6 @@ export function MarketingHomePage() {
               </div>
             </div>
           </section>
-
-          <div className="mx-auto mb-8 max-w-7xl">
-            <BlackFridayOffers linkToProduct />
-          </div>
 
           <section className="premium-section-surface border-y border-[var(--premium-card-border)] py-20" id="abonnements">
             <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
