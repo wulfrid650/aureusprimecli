@@ -128,6 +128,7 @@ export type CatalogProductApi = {
   display_badge?: {
     type?: string | null;
     label?: string | null;
+    ends_at?: string | null;
   } | null;
   display_kyc?: {
     required?: boolean;
@@ -904,7 +905,13 @@ export function normalizeCatalogProduct(product: CatalogProductApi, locale: Cata
     options.some((option) => option.isStudentOffer || option.requiresKyc);
   const requiresKyc = backendKycRequired || (defaultOption?.requiresKyc ?? productIsStudentOffer);
   const defaultBillingSummary = defaultOption?.billingSummary ?? formatBillingSummary(null, product.billing_cycle, locale);
-  const studentOfferLabel = hasStudentOffer ? (product.display_badge?.label ?? copy(locale, "studentOffer")) : null;
+  const displayBadge = product.display_badge;
+  const isBlackFridayBadge = displayBadge?.type === "black_friday";
+  const hasBlackFridayBadge = isBlackFridayBadge && Date.parse(displayBadge.ends_at ?? "") > Date.now();
+  const badgeLabel = !isBlackFridayBadge || hasBlackFridayBadge ? displayBadge?.label : null;
+  const studentOfferLabel = hasStudentOffer
+    ? ((isBlackFridayBadge ? null : displayBadge?.label) ?? copy(locale, "studentOffer"))
+    : null;
   const kycRequiredLabel = hasStudentOffer ? (product.display_kyc?.label ?? copy(locale, "kycRequired")) : null;
   const priceContextLabel = requiresKyc
     ? interpolate(copy(locale, "kycPriceContext"), { summary: defaultBillingSummary })
@@ -943,7 +950,7 @@ export function normalizeCatalogProduct(product: CatalogProductApi, locale: Cata
     studentOfferLabel,
     kycRequiredLabel,
     badgeLabel:
-      product.display_badge?.label ??
+      badgeLabel ??
       (hasStudentOffer
         ? copy(locale, "studentOffer")
         : isGiftCard
@@ -959,11 +966,13 @@ export function normalizeCatalogProduct(product: CatalogProductApi, locale: Cata
               plural: getCatalogPlural(locale, defaultOption.durationDays),
             })
           : defaultOption?.billingCycleLabel ?? copy(locale, "available")),
-    badgeClassName: hasStudentOffer
-      ? "bg-emerald-600"
-      : /\bclaude\b|anthropic/i.test(title)
-        ? "bg-[#c2530f]"
-        : resolveBadgeClassName(category),
+    badgeClassName: hasBlackFridayBadge
+      ? "bg-[#15121b] ring-1 ring-primary-400"
+      : hasStudentOffer
+        ? "bg-emerald-600"
+        : /\bclaude\b|anthropic/i.test(title)
+          ? "bg-[#c2530f]"
+          : resolveBadgeClassName(category),
   };
 }
 
