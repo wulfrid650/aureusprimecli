@@ -127,15 +127,15 @@ function BlackFridayCarousel({
 
   return (
     <section aria-labelledby={headingId} className="px-5 pt-5">
-      <div className="overflow-hidden rounded-3xl border border-[var(--premium-card-border)] bg-[var(--premium-section-bg)]">
+      <div className="overflow-hidden rounded-3xl border border-primary-500/45 bg-[#131118]">
         <div className="flex items-center justify-between gap-3 px-4 pt-4 pb-3">
           <div className="flex min-w-0 items-center gap-3">
-            <span aria-hidden="true" className="material-symbols-outlined grid size-10 shrink-0 place-items-center rounded-2xl bg-primary-100 text-[22px] text-primary-950">
+            <span aria-hidden="true" className="material-symbols-outlined grid size-10 shrink-0 place-items-center rounded-2xl bg-primary-400 text-[22px] text-[#131118]">
               confirmation_number
             </span>
             <div>
-              <h2 id={headingId} className="text-xl leading-tight font-black tracking-tight text-[var(--premium-text)]">Black Friday</h2>
-              <p className="mt-0.5 text-xs font-medium text-[var(--premium-text-muted)]">{t("dashboard.blackFridayUntil", { date: endDate })}</p>
+              <h2 id={headingId} className="text-xl leading-tight font-black tracking-tight text-primary-300">Black Friday</h2>
+              <p className="mt-0.5 text-xs font-medium text-primary-50/80">{t("dashboard.blackFridayUntil", { date: endDate })}</p>
             </div>
           </div>
           {hasMultiple && (
@@ -146,7 +146,7 @@ function BlackFridayCarousel({
                   type="button"
                   onClick={() => scroll(direction)}
                   aria-label={t(direction < 0 ? "dashboard.previousOffer" : "dashboard.nextOffer")}
-                  className="grid size-9 place-items-center rounded-full border border-[var(--premium-card-border)] bg-[var(--premium-card-deep)] text-[var(--premium-text)] hover:border-primary-500 focus-visible:outline-2 focus-visible:outline-primary-500"
+                  className="grid size-9 place-items-center rounded-full border border-primary-300/45 text-primary-300 hover:bg-primary-300/15 focus-visible:outline-2 focus-visible:outline-primary-300"
                 >
                   <span aria-hidden="true" className="material-symbols-outlined">
                     {direction < 0 ? "chevron_left" : "chevron_right"}
@@ -185,37 +185,37 @@ function BlackFridayCoupon({ offer, linkToProduct }: { offer: HomeHighlight; lin
   return (
     <Link
       href={href}
-      className="group flex w-full flex-col overflow-hidden rounded-2xl border border-[var(--premium-card-border)] bg-[var(--premium-card-deep)] text-[var(--premium-text)] transition-colors hover:border-primary-500 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary-500"
+      className="group flex w-full flex-col overflow-hidden rounded-2xl border border-primary-300/35 bg-primary-950 text-primary-50 transition-colors hover:border-primary-300 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary-300"
     >
       <div className="flex flex-1 flex-col gap-3 px-4 pt-4 pb-3">
         <div className="flex items-start justify-between gap-2">
-          <span aria-hidden="true" className="material-symbols-outlined grid size-10 shrink-0 place-items-center rounded-xl bg-primary-950 text-[22px] text-primary-300">
+          <span aria-hidden="true" className="material-symbols-outlined grid size-10 shrink-0 place-items-center rounded-xl border border-primary-300/35 bg-[#131118] text-[22px] text-primary-300">
             {campaignServiceIcon(offer.title)}
           </span>
-          <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-primary-100 px-2.5 py-1 text-xs font-black text-primary-950">
+          <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-primary-300 px-2.5 py-1 text-xs font-black text-[#131118]">
             <span aria-hidden="true" className="material-symbols-outlined text-[14px]">sell</span>
             {discount ? `−${discount} %` : "Black Friday"}
           </span>
         </div>
         <div>
           <h3 className="font-black leading-tight">{offer.title}</h3>
-          {label && <p className="mt-1 text-xs font-medium text-[var(--premium-text-muted)]">{label}</p>}
+          {label && <p className="mt-1 text-xs font-medium text-primary-50/85">{label}</p>}
         </div>
         {duration && (
-          <span className="inline-flex w-fit items-center gap-1 rounded-lg border border-[var(--premium-card-border)] px-2 py-1 text-xs font-semibold text-[var(--premium-text-muted)]">
+          <span className="inline-flex w-fit items-center gap-1 rounded-lg border border-primary-300/35 px-2 py-1 text-xs font-semibold text-primary-100">
             <span aria-hidden="true" className="material-symbols-outlined text-[14px]">calendar_month</span>
             {duration}
           </span>
         )}
       </div>
-      <div className="relative flex min-h-14 items-center justify-between gap-2 border-t border-dashed border-[var(--premium-card-border)] px-4 py-2.5 before:absolute before:-left-1.5 before:-top-1.5 before:size-3 before:rounded-full before:border before:border-[var(--premium-card-border)] before:bg-[var(--premium-page-bg)] after:absolute after:-right-1.5 after:-top-1.5 after:size-3 after:rounded-full after:border after:border-[var(--premium-card-border)] after:bg-[var(--premium-page-bg)]">
+      <div className="relative flex min-h-14 items-center justify-between gap-2 border-t border-dashed border-primary-300/50 bg-black/20 px-4 py-2.5 before:absolute before:-left-1.5 before:-top-1.5 before:size-3 before:rounded-full before:border before:border-primary-300/35 before:bg-[#131118] after:absolute after:-right-1.5 after:-top-1.5 after:size-3 after:rounded-full after:border after:border-primary-300/35 after:bg-[#131118]">
         <div className="flex flex-wrap items-baseline gap-x-2">
-          <span className="text-lg font-black tabular-nums">{formatPrice(price)}</span>
+          <span className="text-lg font-black text-primary-300 tabular-nums">{formatPrice(price)}</span>
           {discount && original_price && (
-            <del className="text-xs font-semibold text-[var(--premium-text-muted)]">{formatPrice(original_price)}</del>
+            <del className="text-xs font-semibold text-primary-50/75">{formatPrice(original_price)}</del>
           )}
         </div>
-        <span aria-hidden="true" className="material-symbols-outlined grid size-8 shrink-0 place-items-center rounded-full bg-primary-100 text-[18px] text-primary-950 motion-safe:transition-transform motion-safe:group-hover:translate-x-0.5">
+        <span aria-hidden="true" className="material-symbols-outlined grid size-8 shrink-0 place-items-center rounded-full bg-primary-300 text-[18px] text-[#131118] motion-safe:transition-transform motion-safe:group-hover:translate-x-0.5">
           arrow_forward
         </span>
       </div>

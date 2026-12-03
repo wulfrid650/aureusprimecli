@@ -38,6 +38,7 @@ export default function SubscriptionWrapPage({ params }: { params: Promise<{ yea
 
   const validYear = /^\d{4}$/.test(year);
   const exitHref = review?.archived ? "/dashboard/compte#archives" : "/dashboard";
+  const exitLabel = t(review?.archived ? "dashboard.wrapBackToArchives" : "dashboard.wrapClose");
 
   useEffect(() => {
     if (!validYear) return;
@@ -159,7 +160,7 @@ export default function SubscriptionWrapPage({ params }: { params: Promise<{ yea
       <div className={`mx-auto flex min-h-[calc(100dvh-2.5rem)] w-full max-w-xl flex-col overflow-hidden rounded-[30px] bg-gradient-to-br ${gradients[page]} sm:min-h-[560px]`}>
         <header className="flex items-center justify-between gap-4 px-6 py-5">
           <span className="text-sm font-black">Aureus Prime · {validYear ? year : ""}</span>
-          <Link href={exitHref} aria-label={t("dashboard.wrapClose")} className="grid size-9 place-items-center rounded-full bg-white/15 hover:bg-white/25">
+          <Link href={exitHref} aria-label={exitLabel} className="grid size-9 place-items-center rounded-full bg-white/15 hover:bg-white/25">
             <span aria-hidden="true" className="material-symbols-outlined">close</span>
           </Link>
         </header>
@@ -179,7 +180,7 @@ export default function SubscriptionWrapPage({ params }: { params: Promise<{ yea
                 <span aria-hidden="true" className="material-symbols-outlined">arrow_forward</span>
               </button>
             ) : (
-              <Link href={exitHref} className="rounded-full bg-[#f6d373] px-3 py-2 text-xs font-bold text-[#261936]">{t("dashboard.wrapClose")}</Link>
+              <Link href={exitHref} className="rounded-full bg-[#f6d373] px-3 py-2 text-xs font-bold text-[#261936]">{exitLabel}</Link>
             )}
           </nav>
         )}
