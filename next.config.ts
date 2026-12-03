@@ -7,6 +7,10 @@ const laravelAppUrl = laravelApiUrl.replace(/\/api\/v1$/, "");
 
 const pwaRuntimeCaching = [
   {
+    urlPattern: /\/api\/v1\/me\/subscriptions\/wrap-2026(?:\?|$)/,
+    handler: "NetworkOnly",
+  },
+  {
     urlPattern: /^https:\/\/assets\.cdn\.moneroo\.io\/icons\/.+$/i,
     handler: "CacheFirst",
     options: {
@@ -76,6 +80,16 @@ const nextConfig = {
   },
   async redirects() {
     return [
+      {
+        source: "/catalogue/spotify-duo",
+        destination: "/catalogue/spotify",
+        permanent: true,
+      },
+      {
+        source: "/dashboard/services/spotify-duo",
+        destination: "/dashboard/services/spotify",
+        permanent: true,
+      },
       {
         source: "/catalogue",
         destination: "/offres",

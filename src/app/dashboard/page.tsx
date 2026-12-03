@@ -8,6 +8,7 @@ import { ServiceCard } from "@/components/dashboard/service-card";
 import { DashboardHeaderControls } from "@/components/dashboard/header-controls";
 import { MissionPrimeHomeCard } from "@/components/dashboard/mission-prime-card";
 import { HomePromotionCard } from "@/components/dashboard/home-highlights";
+import { SubscriptionWrapCard } from "@/components/dashboard/subscription-wrap";
 import { TipStories } from "@/components/dashboard/tip-stories";
 import { fetchCatalogProducts, type CatalogProduct } from "@/lib/catalog";
 import { safeFetchCached } from "@/lib/fetch";
@@ -102,6 +103,7 @@ export default function Dashboard() {
         {/* Scrollable Content */}
         <main className="flex-1 overflow-y-auto no-scrollbar scroll-smooth">
           <HomePromotionCard />
+          <SubscriptionWrapCard />
           <MissionPrimeHomeCard />
           <TipStories />
 
