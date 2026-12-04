@@ -628,6 +628,9 @@ export function MarketingHomePage() {
                         <div className="mt-auto flex items-center justify-between">
                           <div className="flex flex-col">
                             <span className="text-xs uppercase tracking-[0.2em] text-[var(--premium-text-soft)]">{service.priceHint}</span>
+                            {service.blackFridayOption && (
+                              <span className="text-xs text-[var(--premium-text-muted)]">{service.priceContextLabel}</span>
+                            )}
                             {service.originalPriceFormatted ? (
                               <span className="text-xs text-[var(--premium-text-soft)] line-through">{service.originalPriceFormatted}</span>
                             ) : (

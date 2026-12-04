@@ -3,9 +3,10 @@
 import { use, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { BlackFridayFormulaBadge } from "@/components/dashboard/black-friday-formula-badge";
 import { DashboardHeaderControls } from "@/components/dashboard/header-controls";
 import { ServiceIllustration } from "@/components/dashboard/service-illustration";
-import { fetchCatalogProduct, groupCatalogOptionsByBadge, resolveOwnershipBadgeIcon, type CatalogOption, type CatalogProduct } from "@/lib/catalog";
+import { fetchCatalogProduct, groupCatalogOptionsByBadge, isBlackFridayDiscount, resolveOwnershipBadgeIcon, type CatalogOption, type CatalogProduct } from "@/lib/catalog";
 import { getPlural, useI18n } from "@/lib/i18n";
 
 export default function SingleServicePage({ params }: { params: Promise<{ id: string }> }) {
@@ -135,6 +136,8 @@ export default function SingleServicePage({ params }: { params: Promise<{ id: st
   }
 
   const selectedRequiresKyc = selectedOption?.requiresKyc ?? service.requiresKyc;
+  const selectedBlackFriday = isBlackFridayDiscount(selectedOption?.blackFridayDiscountEndsAt);
+  const selectedOriginalPrice = selectedOption ? selectedOption.originalPriceFormatted : service.originalPriceFormatted;
 
   return (
     <div className="dashboard-mode bg-[#f6f6f8] text-[#131118] min-h-screen flex justify-center sm:items-center sm:p-4">
@@ -162,11 +165,14 @@ export default function SingleServicePage({ params }: { params: Promise<{ id: st
             <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-3 mb-6 pb-6 border-b border-gray-100">
               <h1 className="min-w-[10rem] flex-1 break-words text-3xl font-extrabold text-[#131118] tracking-tight">{service.title}</h1>
               <div className="shrink-0 text-right">
-                <span className="text-[11px] font-bold uppercase tracking-[0.18em] text-gray-400">{t("serviceDetail.from")}</span>
+                <span className="text-[11px] font-bold uppercase tracking-[0.18em] text-gray-400">
+                  {t(selectedBlackFriday ? "dashboard.blackFridayPrice" : "serviceDetail.from")}
+                </span>
+                {selectedBlackFriday && <p className="text-xs font-semibold text-gray-600">{selectedOption?.name} · {selectedOption?.billingSummary}</p>}
                 <div className="text-3xl font-black text-[#dbb723] transition-all">{selectedOption?.priceFormatted ?? service.currentPriceFormatted}</div>
-                {(selectedOption?.originalPriceFormatted ?? service.originalPriceFormatted) && (
+                {selectedOriginalPrice && (
                   <span className="mt-1 block text-sm text-red-500 font-bold line-through transition-all">
-                    {selectedOption?.originalPriceFormatted ?? service.originalPriceFormatted}
+                    {selectedOriginalPrice}
                   </span>
                 )}
               </div>
@@ -213,6 +219,7 @@ export default function SingleServicePage({ params }: { params: Promise<{ id: st
                                 <div className="flex flex-col items-start">
                                   <span className={`font-bold ${isSelected ? 'text-[#131118]' : 'text-gray-500'}`}>{option.name}</span>
                                   <span className="text-xs text-gray-400">{option.billingSummary}</span>
+                                  <BlackFridayFormulaBadge endsAt={option.blackFridayDiscountEndsAt} />
                                   {option.description && (
                                     <span className="mt-1 text-left text-xs leading-relaxed text-gray-500">
                                       {option.description}

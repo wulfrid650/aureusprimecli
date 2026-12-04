@@ -66,6 +66,7 @@ export type CatalogPurchaseOptionApi = {
   display_price?: number | null;
   display_price_formatted?: string | null;
   sale_price?: number | null;
+  black_friday_discount_ends_at?: string | null;
   duration_days?: number | null;
   billing_cycle?: string | null;
   active?: boolean;
@@ -128,7 +129,6 @@ export type CatalogProductApi = {
   display_badge?: {
     type?: string | null;
     label?: string | null;
-    ends_at?: string | null;
   } | null;
   display_kyc?: {
     required?: boolean;
@@ -149,6 +149,7 @@ export type CatalogOption = {
   priceFormatted: string;
   originalPrice: number | null;
   originalPriceFormatted: string | null;
+  blackFridayDiscountEndsAt?: string | null;
   billingCycle: string | null;
   billingCycleLabel: string;
   billingSummary: string;
@@ -193,6 +194,7 @@ export type CatalogProduct = {
   optionCount: number;
   options: CatalogOption[];
   defaultOption: CatalogOption | null;
+  blackFridayOption: CatalogOption | null;
   currentPrice: number;
   currentPriceFormatted: string;
   startingPrice: number | null;
@@ -216,6 +218,10 @@ export type CatalogProductsPage = {
   perPage: number;
   hasMore: boolean;
 };
+
+export function isBlackFridayDiscount(endsAt?: string | null): boolean {
+  return Boolean(endsAt && Date.parse(endsAt) > Date.now());
+}
 
 const fallbackImage = "/logo-aureusprime.svg";
 
@@ -246,6 +252,7 @@ const catalogCopy = {
     giftCode: "Code cadeau",
     studentOffer: "Offre étudiant",
     studentPrice: "Prix étudiant",
+    blackFridayPrice: "Prix Black Friday",
     kycRequired: "KYC requis",
     kycPriceContext: "KYC requis · {summary}",
     formulas: "{count} formule{plural}",
@@ -277,6 +284,7 @@ const catalogCopy = {
     giftCode: "Gift code",
     studentOffer: "Student offer",
     studentPrice: "Student price",
+    blackFridayPrice: "Black Friday price",
     kycRequired: "KYC required",
     kycPriceContext: "KYC required · {summary}",
     formulas: "{count} plan{plural}",
@@ -752,6 +760,7 @@ function buildCatalogOptions(product: CatalogProductApi, locale: CatalogLocale):
       priceFormatted: formatAuriAmount(price, locale),
       originalPrice,
       originalPriceFormatted: originalPrice ? formatAuri(originalPrice, locale) : null,
+      blackFridayDiscountEndsAt: option.black_friday_discount_ends_at,
       billingCycle,
       billingCycleLabel: formatBillingCycleLabel(billingCycle, locale),
       billingSummary: formatBillingSummary(durationDays, billingCycle, locale),
@@ -875,7 +884,10 @@ export function normalizeCatalogProduct(product: CatalogProductApi, locale: Cata
   const options = buildCatalogOptions(product, locale);
   const displayOption = options.find((option) => optionMatchesDisplayVariant(option, product));
   const featuredOption = options.find((option) => option.isFeatured);
-  const defaultOption = displayOption ?? featuredOption ?? options[0] ?? null;
+  const blackFridayOption = options.find((option) =>
+    !option.hasBlockingConstraints && isBlackFridayDiscount(option.blackFridayDiscountEndsAt),
+  ) ?? null;
+  const defaultOption = blackFridayOption ?? displayOption ?? featuredOption ?? options[0] ?? null;
   const backendDisplayPrice = product.display_price;
   const optionCount = options.length;
   const backendStartingPrice = product.starting_price;
@@ -888,13 +900,15 @@ export function normalizeCatalogProduct(product: CatalogProductApi, locale: Cata
   // "À partir de X" must reflect the true minimum across formulas
   // (Product::startingPrice(), computed server-side), not just the
   // featured/display option's price, which can be higher.
-  const currentPrice = Number(
+  const currentPrice = blackFridayOption?.price ?? Number(
     optionCount > 1 && startingPrice !== null
       ? startingPrice
       : (backendDisplayPrice?.amount ?? defaultOption?.price ?? product.sale_price ?? product.price ?? 0),
   );
   const currentPriceFormatted = formatAuriAmount(currentPrice, locale);
-  const originalPrice = backendDisplayPrice?.original_amount ?? defaultOption?.originalPrice ?? null;
+  const originalPrice = blackFridayOption
+    ? blackFridayOption.originalPrice
+    : backendDisplayPrice?.original_amount ?? defaultOption?.originalPrice ?? null;
   const originalPriceFormatted = originalPrice ? formatAuriAmount(originalPrice, locale) : null;
   const productKycRequiredType = normalizeKycRequiredType(product.kyc_required_type);
   const productIsStudentOffer = isStudentFlagged(product);
@@ -903,19 +917,16 @@ export function normalizeCatalogProduct(product: CatalogProductApi, locale: Cata
     productIsStudentOffer ||
     backendKycRequired ||
     options.some((option) => option.isStudentOffer || option.requiresKyc);
-  const requiresKyc = backendKycRequired || (defaultOption?.requiresKyc ?? productIsStudentOffer);
+  const requiresKyc = blackFridayOption?.requiresKyc ?? (backendKycRequired || (defaultOption?.requiresKyc ?? productIsStudentOffer));
   const defaultBillingSummary = defaultOption?.billingSummary ?? formatBillingSummary(null, product.billing_cycle, locale);
-  const displayBadge = product.display_badge;
-  const isBlackFridayBadge = displayBadge?.type === "black_friday";
-  const hasBlackFridayBadge = isBlackFridayBadge && Date.parse(displayBadge.ends_at ?? "") > Date.now();
-  const badgeLabel = !isBlackFridayBadge || hasBlackFridayBadge ? displayBadge?.label : null;
-  const studentOfferLabel = hasStudentOffer
-    ? ((isBlackFridayBadge ? null : displayBadge?.label) ?? copy(locale, "studentOffer"))
-    : null;
+  const badgeLabel = product.display_badge?.type === "black_friday" ? null : product.display_badge?.label;
+  const studentOfferLabel = hasStudentOffer ? (badgeLabel ?? copy(locale, "studentOffer")) : null;
   const kycRequiredLabel = hasStudentOffer ? (product.display_kyc?.label ?? copy(locale, "kycRequired")) : null;
-  const priceContextLabel = requiresKyc
-    ? interpolate(copy(locale, "kycPriceContext"), { summary: defaultBillingSummary })
-    : defaultBillingSummary;
+  const priceContextLabel = blackFridayOption
+    ? [blackFridayOption.name, defaultBillingSummary].filter(Boolean).join(" · ")
+    : requiresKyc
+      ? interpolate(copy(locale, "kycPriceContext"), { summary: defaultBillingSummary })
+      : defaultBillingSummary;
 
   return {
     id: product.slug,
@@ -938,13 +949,16 @@ export function normalizeCatalogProduct(product: CatalogProductApi, locale: Cata
     optionCount,
     options,
     defaultOption,
+    blackFridayOption,
     currentPrice,
     currentPriceFormatted,
     startingPrice,
     startingPriceFormatted,
     originalPrice,
     originalPriceFormatted,
-    priceHint: requiresKyc ? copy(locale, "studentPrice") : optionCount > 1 ? copy(locale, "from") : copy(locale, "price"),
+    priceHint: blackFridayOption
+      ? copy(locale, "blackFridayPrice")
+      : requiresKyc ? copy(locale, "studentPrice") : optionCount > 1 ? copy(locale, "from") : copy(locale, "price"),
     billingSummary: defaultBillingSummary,
     priceContextLabel,
     studentOfferLabel,
@@ -966,13 +980,11 @@ export function normalizeCatalogProduct(product: CatalogProductApi, locale: Cata
               plural: getCatalogPlural(locale, defaultOption.durationDays),
             })
           : defaultOption?.billingCycleLabel ?? copy(locale, "available")),
-    badgeClassName: hasBlackFridayBadge
-      ? "bg-[#15121b] ring-1 ring-primary-400"
-      : hasStudentOffer
-        ? "bg-emerald-600"
-        : /\bclaude\b|anthropic/i.test(title)
-          ? "bg-[#c2530f]"
-          : resolveBadgeClassName(category),
+    badgeClassName: hasStudentOffer
+      ? "bg-emerald-600"
+      : /\bclaude\b|anthropic/i.test(title)
+        ? "bg-[#c2530f]"
+        : resolveBadgeClassName(category),
   };
 }
 

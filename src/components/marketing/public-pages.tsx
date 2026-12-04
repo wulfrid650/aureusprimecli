@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { BlackFridayFormulaBadge } from "@/components/dashboard/black-friday-formula-badge";
 import { isWaveIllustration, ServiceIllustration } from "@/components/dashboard/service-illustration";
 import { LanguageToggle } from "@/components/ui/language-toggle";
 import { PaymentMethodLogos } from "@/components/ui/payment-method-logos";
@@ -987,7 +988,10 @@ export function PublicOffersPage({
                             <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-[var(--premium-text-muted)]">{service.shortDescription}</p>
                             <div className="mt-5 flex items-end justify-between gap-4">
                               <div>
-                                <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--premium-text-soft)]">{copy.from}</p>
+                                <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--premium-text-soft)]">{service.blackFridayOption ? service.priceHint : copy.from}</p>
+                                {service.blackFridayOption && (
+                                  <p className="mt-1 text-xs text-[var(--premium-text-muted)]">{service.priceContextLabel}</p>
+                                )}
                                 <p className="text-xl font-black text-primary-500">{service.currentPriceFormatted}</p>
                               </div>
                               {service.optionCount > 1 ? (
@@ -1113,7 +1117,10 @@ export function PublicServicePage({ service }: { service: CatalogProduct }) {
 
               <div className="mt-6 flex items-baseline justify-end gap-3 border-b border-[var(--premium-card-border)] pb-6">
                 <div className="ml-auto text-right">
-                  <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--premium-text-soft)]">{copy.from}</p>
+                  <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--premium-text-soft)]">{service.blackFridayOption ? service.priceHint : copy.from}</p>
+                  {service.blackFridayOption && (
+                    <p className="mt-1 text-xs text-[var(--premium-text-muted)]">{service.priceContextLabel}</p>
+                  )}
                   <p className="text-3xl font-black text-primary-500">{service.currentPriceFormatted}</p>
                   {service.originalPriceFormatted ? (
                     <span className="mt-1 block text-sm font-bold text-red-500 line-through">{service.originalPriceFormatted}</span>
@@ -1151,6 +1158,7 @@ export function PublicServicePage({ service }: { service: CatalogProduct }) {
                                 <div className="flex min-w-0 flex-col">
                                   <span className="truncate font-bold text-[var(--premium-text)]">{option.name}</span>
                                   <span className="text-xs text-[var(--premium-text-soft)]">{option.billingSummary}</span>
+                                  <BlackFridayFormulaBadge endsAt={option.blackFridayDiscountEndsAt} />
                                 </div>
                                 <span className="shrink-0 font-black text-[var(--premium-text)]">{option.priceFormatted}</span>
                               </div>
